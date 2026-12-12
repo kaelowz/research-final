@@ -1,0 +1,8 @@
+                       model  n_predictors  cv_logloss  cv_logloss_sd  cv_brier  cv_auc  cv_auc_sd  delta_logloss_vs_baseline  delta_ci_low  delta_ci_high      aic  lr_chi2_vs_baseline  lr_p_vs_baseline
+M0 intercept only (baseline)             0      0.6914         0.0000    0.2491  0.5000     0.0000                     0.0000        0.0000         0.0000 416.8077                  NaN               NaN
+          M1 device use only             1      0.6959         0.0039    0.2514  0.4605     0.0152                     0.0040        0.0024         0.0058 418.8008               0.0068            0.9342
+              M2 stress only             1      0.6777         0.0020    0.2423  0.5886     0.0048                    -0.0140       -0.0339         0.0075 408.7021              10.1056            0.0015
+               M3 full model             7      0.6962         0.0076    0.2507  0.5649     0.0142                     0.0012       -0.0240         0.0280 416.0100              14.7976            0.0387
+
+                                              model  llf_full  llf_null  lr_chi2  df  p_value
+RQ2 ordered logit (5 predictors) vs thresholds only  -461.197 -462.7277   3.0614   5   0.6905

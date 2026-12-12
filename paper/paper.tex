@@ -1,0 +1,211 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\begin{document}
+
+\title{Pre-bedtime Device Use, Stress and Sleep Quality Among University Students: A Secondary Analysis}
+
+\author{
+\IEEEauthorblockN{Zhanel Serikova \and Eldos Karabai}
+\IEEEauthorblockA{Narxoz University\\
+Almaty, Kazakhstan}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper examines associations between pre-bedtime electronic-device use, perceived stress, and sleep quality among university students. We conducted a secondary analysis of an openly available cross-sectional dataset of 300 student records, using group comparisons, ordered logistic regression, and binary logistic regression, and we benchmarked the regression models against an intercept-only baseline with cross-validation. Good sleep quality was reported by 53\% of students who used devices before bedtime and 52\% of those who did not (OR = 1.04, 95\% CI 0.44--2.43). Higher stress was associated with lower odds of good sleep quality (adjusted OR = 0.76 per point, 95\% CI 0.64--0.90), and a stress-only model was the only model that improved on the baseline in cross-validated log loss, although its discrimination was modest (AUC = 0.59). Adding device use did not help. The design is cross-sectional and only 23 students reported no device use, so we interpret the estimates as exploratory evidence rather than proof that bedtime device use is unrelated to sleep. All code and outputs are public.
+\end{abstract}
+
+\begin{IEEEkeywords}
+sleep quality, university students, device use, stress, logistic regression, reproducibility
+\end{IEEEkeywords}
+
+\section{Introduction}
+Electronic devices are part of everyday student life, including the period before sleep. Whether using a device before bedtime is associated with poorer sleep quality may depend on several factors, including stress, caffeine consumption, and sleep habits.
+
+Previous research has reported associations between smartphone use and poorer self-reported sleep quality~\cite{chu2023smartphone,demirci2015smartphone,sohn2019problematic}. Laboratory work suggests that evening exposure to light-emitting screens can delay circadian timing~\cite{chang2015evening}, and bedtime phone use has been linked to sleep outcomes in adults~\cite{exelmans2016bedtime}. Experimental research has also examined sleep hygiene interventions and stress among university students~\cite{ghoul2025sleep}.
+
+Stress is a second candidate explanation. A systematic review by Gardani et al.~\cite{gardani2022stress} found a moderate association between stress and sleep problems among undergraduates, Huang et al.~\cite{huang2024stress} examined perceived stress and sleep quality in a large student sample, and a prospective cohort study linked mobile phone use, stress, and sleep disturbances in young adults~\cite{thomee2011mobile}. Evidence on screen use depends on how it is measured: Leow et al.~\cite{leow2023smartphone} reviewed smartphone addiction and sleep among medical students, and Wu et al.~\cite{wu2026screen} reported a small overall association between screen time and poorer sleep in university students, with substantial variation across studies. Student sleep is also shaped by wider habits and demands~\cite{lund2010sleep,hershner2014sleep}.
+
+\textbf{Research gap.} These studies use different measurements of technology use and sleep, and a simple yes/no question about device use does not carry the same information as screen-time duration or problematic-use scales. Our gap is therefore narrower than the broader question of whether screen time affects sleep: we ask whether a binary measure of bedtime device use is informative about sleep once stress and other recorded characteristics are considered, and whether it improves prediction over a baseline. Because the data are cross-sectional and device use has no duration or type, we cannot test mechanisms such as blue-light exposure.
+
+\textbf{Contributions.} (i)~A comparison of self-rated sleep quality between bedtime device users and non-users; (ii)~adjusted associations with difficulty falling asleep and with good sleep quality; (iii)~an explicit baseline comparison of nested models by cross-validation; and (iv)~a public repository that reproduces every number in this paper.
+
+\section{Methodology}
+
+\subsection{Data and Study Design}
+We conducted a secondary analysis of an openly available cross-sectional student dataset (Nawaz~\cite{nawaz2026dataset}; 300 records, 31 variables, CC BY 4.0). The original data were not collected by the authors. A validation cascade (label harmonisation, duplicate removal, unknown categories, out-of-range values) excluded no record, so $N=300$. Outcomes were self-rated sleep quality (Poor, Average, Good) and frequency of difficulty falling asleep (ordinal 0--4). The exposure was a yes/no item on electronic-device use before bed; covariates were stress (1--5), night-time caffeine, sleep duration ($\geq$7\,h), regular bedtime (after 12\,AM), gender, and age. The workflow is shown in Fig.~\ref{fig:framework}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+node distance=3.2mm,
+every node/.style={draw, rounded corners, align=center, font=\footnotesize, text width=6.4cm, minimum height=5.5mm},
+arrow/.style={-{Stealth},thick}
+]
+\node (data) {Existing student dataset ($n=300$)};
+\node (clean) [below=of data] {Validation and descriptive analysis};
+\node (models) [below=of clean] {Group comparisons, regression models, baseline comparison};
+\node (results) [below=of models] {Effect estimates, 95\% CIs, cross-validated metrics};
+\draw[arrow] (data) -- (clean);
+\draw[arrow] (clean) -- (models);
+\draw[arrow] (models) -- (results);
+\end{tikzpicture}
+\caption{Overview of the secondary-analysis workflow.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Research Questions}
+\textit{RQ1:} Is pre-bedtime device use associated with self-reported sleep quality? \textit{RQ2:} Are device use, stress, and night-time caffeine associated with difficulty falling asleep? \textit{RQ3:} Which measured factors are associated with the likelihood of reporting good sleep quality after adjustment? The questions were examined in existing data, so the findings describe associations and not causal effects.
+
+\subsection{Statistical Analysis}
+The binary outcome for the logistic regression is
+\begin{equation}
+Y_i =
+\begin{cases}
+1, & \text{if sleep quality is Good},\\
+0, & \text{otherwise},
+\end{cases}
+\label{eq:outcome}
+\end{equation}
+so Average and Poor form the reference category. The model is
+\begin{equation}
+\log\left(\frac{p_i}{1-p_i}\right)
+=\beta_0+\sum_{j=1}^{k}\beta_j x_{ij},
+\label{eq:logit}
+\end{equation}
+where $p_i=\Pr(Y_i=1)$ and $x_{ij}$ are the explanatory variables, and the odds ratio of predictor $j$ is
+\begin{equation}
+OR_j=\exp(\beta_j).
+\label{eq:or}
+\end{equation}
+RQ1 used Wilson intervals, Fisher's exact test, and the Mann--Whitney U test. RQ2 used a proportional-odds (ordered logit) model and Spearman correlation with a bootstrap CI (2{,}000 resamples, seed 42). All estimates are reported with 95\% CIs; $\alpha=0.05$ and no multiplicity correction was applied, so the analysis is exploratory.
+
+\textbf{Baseline comparison.} For RQ3 we compared four nested logistic models: M0, intercept only (the prevalence baseline); M1, device use only; M2, stress only; and M3, the full seven-predictor model. Each was scored by out-of-fold log loss, Brier score, and AUC under 20 repeats of stratified 5-fold cross-validation, and by a likelihood-ratio (LR) test against M0. The log-loss difference to M0 received a bootstrap CI over students.
+
+\section{Results and Discussion}
+
+\subsection{Sample Characteristics}
+All 300 records were retained. Of these, 277 students (92\%) reported using electronic devices before bedtime and 23 reported no such use. Good sleep quality was reported by 159 students (53\%), average by 115, and poor by 26; 52\% were female and the mean age was 21.9 years.
+
+\subsection{RQ1: Device Use and Sleep Quality}
+Table~\ref{tab:device} compares users and non-users. The unadjusted odds ratio was 1.04 (95\% CI 0.44--2.43; Fisher $p=1.000$), the rank-biserial correlation was 0.01 (95\% CI $-0.21$ to 0.25), and the risk difference was 0.9 percentage points (95\% CI $-20.1$ to 23.0). The interval is wide because of the small non-user group, so a moderate difference cannot be excluded (Fig.~\ref{fig:device}).
+
+\begin{table}[htbp]
+\caption{Good Sleep Quality by Bedtime Device Use}
+\label{tab:device}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Group & $n$ & Good sleep, $n$ (\%) & 95\% Wilson CI\\
+\midrule
+No device use & 23 & 12 (52) & 33--71\\
+Device use & 277 & 147 (53) & 47--59\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\columnwidth]{figures/fig3_device_use_vs_sleep_quality.pdf}
+\caption{Good sleep quality by pre-bedtime device use, with 95\% Wilson confidence intervals.}
+\label{fig:device}
+\end{figure}
+
+\subsection{RQ3: Adjusted Associations with Good Sleep}
+Table~\ref{tab:regression} gives the adjusted logistic model. Stress was the only predictor with a confidence interval excluding 1 (Fig.~\ref{fig:stress}): each additional stress point was associated with 24\% lower odds of good sleep. Device use, caffeine, and late bedtime were not significant. Sleep duration of at least 7\,h showed a borderline association in the opposite direction to expectation; with four coarse duration categories and a self-rated outcome we regard this as a probable artefact and do not interpret it.
+
+\begin{table}[htbp]
+\caption{Adjusted Logistic Regression for Good Sleep Quality ($n=300$)}
+\label{tab:regression}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Predictor & OR & 95\% CI & $p$\\
+\midrule
+Stress level (+1 point) & 0.76 & 0.64--0.90 & 0.001\\
+Sleep $\geq$7\,h (vs.\ $<$7\,h) & 0.62 & 0.37--1.01 & 0.055\\
+Bedtime after 12\,AM & 1.15 & 0.58--2.25 & 0.693\\
+Pre-bedtime device use & 0.94 & 0.39--2.29 & 0.895\\
+Night-time caffeine & 0.86 & 0.49--1.50 & 0.595\\
+Male vs.\ female & 0.99 & 0.62--1.58 & 0.961\\
+Age (+1 year) & 0.98 & 0.90--1.05 & 0.523\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\columnwidth]{figures/fig2_distribution_boxplot.pdf}
+\caption{Stress level by self-rated sleep quality (box: quartiles, line: median, points: students). Mean stress was 2.65 (Poor), 2.86 (Average), and 2.30 (Good).}
+\label{fig:stress}
+\end{figure}
+
+\subsection{RQ2: Difficulty Falling Asleep}
+In the ordered-logit model, none of the predictors was significant: device use OR = 0.83 (0.39--1.75), stress OR = 0.92 (0.79--1.06), and night-time caffeine OR = 0.87 (0.53--1.41). The Spearman correlation between stress and difficulty falling asleep was $\rho=-0.07$ (95\% CI $-0.18$ to 0.04). The model did not improve on the thresholds-only baseline (LR $\chi^2=3.06$, df = 5, $p=0.69$). All point estimates lay opposite to the hypothesised direction. Fig.~\ref{fig:forest} summarises the adjusted odds ratios for RQ2 and RQ3.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig4_odds_ratios_forest.pdf}
+\caption{Adjusted odds ratios and 95\% confidence intervals for difficulty falling asleep (RQ2, left) and good sleep quality (RQ3, right); log scale, dashed line at OR = 1.}
+\label{fig:forest}
+\end{figure*}
+
+\subsection{Baseline Comparison}
+Table~\ref{tab:baseline} compares the four RQ3 models. The stress-only model M2 was the only one with a better cross-validated log loss than the intercept-only baseline (0.678 vs.\ 0.691) and a significant LR test ($p=0.001$), and it had the lowest AIC. Its discrimination was nevertheless modest (AUC 0.59), and the bootstrap CI of its log-loss gain includes zero. The device-only model M1 was slightly \emph{worse} than the baseline (AUC 0.46, below chance), and the full model M3 was no better than the baseline out of sample, which indicates overfitting from seven predictors on 159 vs.\ 141 outcomes. In short, the apparent adjusted effect of stress carries a small amount of predictive information, whereas device use carries none in this dataset. Because outcomes differ between models, odds ratios themselves should not be compared as measures of predictive accuracy.
+
+\begin{table}[htbp]
+\caption{Baseline Comparison for Good Sleep Quality (20$\times$5-fold CV)}
+\label{tab:baseline}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & Log loss & AUC & $\Delta$ log loss [95\% CI] & LR $p$\\
+\midrule
+M0 intercept only & 0.691 & 0.50 & --- & ---\\
+M1 device only & 0.696 & 0.46 & $+0.004$ [$+0.002$, $+0.006$] & 0.934\\
+M2 stress only & 0.678 & 0.59 & $-0.014$ [$-0.034$, $+0.008$] & 0.001\\
+M3 full model & 0.696 & 0.56 & $+0.001$ [$-0.024$, $+0.028$] & 0.039\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustness and Sensitivity}
+\textit{Ordinal outcome.} Dichotomising sleep quality discards information, so we refitted the RQ3 model as an ordered logit on the three levels (Poor $<$ Average $<$ Good). The conclusions did not change: stress OR = 0.78 (95\% CI 0.66--0.91; $p=0.002$), device use OR = 0.96 (0.42--2.22; $p=0.93$), caffeine OR = 0.81 (0.48--1.39), late bedtime OR = 1.29 (0.67--2.49), and sleep $\geq$7\,h OR = 0.64 (0.40--1.03; $p=0.067$), again borderline and in the unexpected direction.
+
+\textit{Precision of the device contrast.} With 23 non-users and 277 users (two-sided $\alpha=0.05$, power 0.80, Cohen's $h$), the smallest detectable difference in the share of good sleepers is about 29 percentage points: non-users would need to fall to roughly 24\% good sleep, against 53\% among users. The RQ1 null result therefore rules out only very large differences, which is why we do not read it as evidence of no association.
+
+\subsection{Reproducibility}
+The repository follows the structure \texttt{src/} (conversion, validation, models, baselines, figures), \texttt{data/raw/} (original CSV), \texttt{data/processed/} (every table cited here as CSV), \texttt{reports/figures/} (vector PDF and 300~DPI PNG), and \texttt{logs/} (raw run output). Dependencies are pinned in \texttt{requirements.txt}, all random procedures use seed 42, and \texttt{make check} compares the numbers printed in this paper with freshly computed values. No pretrained weights are involved because all models are fitted in seconds on the CPU.
+
+\subsection{Interpretation of Findings}
+Our analysis did not find a significant association between the binary indicator of pre-bedtime device use and self-reported sleep quality, although several studies have reported such associations for smartphone use~\cite{chu2023smartphone,leow2023smartphone,demirci2015smartphone}. This does not necessarily contradict earlier work: smartphone addiction, total screen time, and device use immediately before sleep are related but distinct measurements, and with only 23 non-users the comparison is imprecise. The association between stress and sleep quality was consistent with previous research~\cite{gardani2022stress,huang2024stress,thomee2011mobile}. Within the limits of observational data, students reporting higher stress had lower odds of good sleep, but the direction of the relationship cannot be established. We also avoid saying that stress is more strongly related to sleep than device use: the two odds ratios are on different scales (one stress point vs.\ a binary exposure with 23 unexposed students).
+
+\textbf{Practical implications.} Student sleep research should consider psychological factors alongside technology-related habits, and stress management and healthy sleep routines may be worth investigating at universities. These results do not show that reducing stress or restricting device use would improve sleep; that would require longitudinal or experimental research.
+
+\section{Threats to Validity}
+\textit{Internal validity.} The design is cross-sectional, so reverse causation (poor sleep raising reported stress) and unmeasured confounding (workload, mental health, residence) cannot be excluded. \textit{Construct validity.} Sleep quality is a three-level self-rating rather than the validated Pittsburgh Sleep Quality Index~\cite{buysse1989psqi}, and device use is a yes/no item with no duration, content, or timing, so brief checking and prolonged evening use are merged; difficulty falling asleep only approximates sleep-onset latency. \textit{External validity.} The students come from one dataset whose sampling frame we did not control, so generalisation beyond them should be cautious. \textit{Statistical conclusion validity.} Only 23 students did not use devices, so the device-use contrast has low power and a wide CI; seven predictors on 300 records risk overfitting (Table~\ref{tab:baseline}); several hypotheses were tested without multiplicity correction; and the borderline sleep-duration result is unexplained. A null result for device use should therefore be read as ``not detected here'', not as ``no effect''.
+
+\section{Conclusion and Future Work}
+In 300 student records, bedtime device use was not significantly associated with self-rated sleep quality or with difficulty falling asleep, while higher stress was associated with lower odds of good sleep. In cross-validation, only a stress-only model improved on an intercept-only baseline, and its gain was small. Reporting effect sizes, CIs, and a baseline is essential when comparison groups differ as much as they do here.
+
+\textbf{Future work.} (i)~Collect device use in minutes and distinguish active from passive use, ideally with objective logging, together with the PSQI and a validated stress scale; (ii)~recruit a larger and more balanced sample, with a pre-specified power calculation for the non-user group; (iii)~use a longitudinal or experimental design (for example a disconnection window before sleep) to address direction of effect; and (iv)~test interactions between stress and device use.
+
+\textbf{Data and code availability.} Dataset: Nawaz~\cite{nawaz2026dataset}. Code, processed tables, figures, and logs: \url{https://github.com/kaelowz/research-final}. Running \texttt{make all} reproduces every number in this paper.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

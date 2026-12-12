@@ -1,0 +1,2 @@
+model,llf_full,llf_null,lr_chi2,df,p_value
+RQ2 ordered logit (5 predictors) vs thresholds only,-461.197035,-462.727725,3.06138,5,0.690523

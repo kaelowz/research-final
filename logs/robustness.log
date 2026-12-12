@@ -1,0 +1,11 @@
+                   term    or  ci_low  ci_high  p_value   n
+           sleep >= 7 h 0.642   0.400    1.031    0.067 300
+    bedtime after 12 AM 1.287   0.666    2.486    0.453 300
+ pre-bedtime device use 0.961   0.415    2.223    0.926 300
+stress level (+1 point) 0.777   0.662    0.913    0.002 300
+    night-time caffeine 0.813   0.476    1.389    0.449 300
+         male vs female 0.961   0.613    1.506    0.862 300
+          age (+1 year) 0.963   0.896    1.036    0.312 300
+
+ n_nonusers  n_users  share_good_users  cohens_h  nonuser_share_detectably_lower  min_detectable_diff_pp  alpha  power
+         23      277             0.531     0.608                            0.24                  29.055   0.05    0.8

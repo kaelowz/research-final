@@ -1,0 +1,24 @@
+                                          step  affected
+recoded label cells (whitespace / Yes-No case)         0
+                         duplicate respondents         0
+                        unknown category label         0
+                    numeric value out of range         0 
+exclusion rate: 0.0%
+
+ rq                                                                            test  estimate  ci_low  ci_high  p_value   n h1_met
+RQ1                           Risk difference, good sleep: device users - non-users    0.0089 -0.2011   0.2298   1.0000 300  False
+RQ1                     Odds ratio of good sleep, users vs non-users (Fisher exact)    1.0365  0.4424   2.4287   1.0000 300  False
+RQ1          Rank-biserial r, sleep-quality rank, users vs non-users (Mann-Whitney)    0.0083 -0.2052   0.2486   0.9418 300  False
+RQ2 Ordered-logit OR, difficulty falling asleep: pre-bedtime device use (yes vs no)    0.8257  0.3907   1.7451   0.6160 300  False
+RQ2            Ordered-logit OR, difficulty falling asleep: stress level (+1 point)    0.9172  0.7943   1.0590   0.2387 300  False
+RQ2    Ordered-logit OR, difficulty falling asleep: night-time caffeine (yes vs no)    0.8670  0.5325   1.4117   0.5661 300  False
+RQ2                     Ordered-logit OR, difficulty falling asleep: male vs female    1.2309  0.8189   1.8502   0.3177 300   None
+RQ2                      Ordered-logit OR, difficulty falling asleep: age (+1 year)    0.9894  0.9270   1.0560   0.7479 300   None
+RQ2                         Spearman rho: stress level vs difficulty falling asleep   -0.0660 -0.1752   0.0448   0.2548 300  False
+RQ3               Logistic OR, good sleep quality: sleep duration >= 7 h (vs < 7 h)    0.6153  0.3743   1.0112   0.0554 300  False
+RQ3                            Logistic OR, good sleep quality: bedtime after 12 AM    1.1454  0.5834   2.2491   0.6933 300  False
+RQ3                         Logistic OR, good sleep quality: pre-bedtime device use    0.9420  0.3875   2.2901   0.8952 300  False
+RQ3                        Logistic OR, good sleep quality: stress level (+1 point)    0.7575  0.6402   0.8964   0.0012 300   True
+RQ3                            Logistic OR, good sleep quality: night-time caffeine    0.8606  0.4949   1.4964   0.5947 300  False
+RQ3                                 Logistic OR, good sleep quality: male vs female    0.9883  0.6192   1.5774   0.9606 300   None
+RQ3                                  Logistic OR, good sleep quality: age (+1 year)    0.9756  0.9044   1.0524   0.5228 300   None

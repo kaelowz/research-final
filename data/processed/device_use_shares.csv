@@ -1,0 +1,3 @@
+group,n,good_n,rate,ci_low,ci_high
+No device use,23,12,0.521739,0.329627,0.707628
+Device use,277,147,0.530686,0.471898,0.588635
