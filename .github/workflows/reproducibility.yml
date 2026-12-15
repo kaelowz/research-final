@@ -1,0 +1,66 @@
+
+name: Research Reproducibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: Reproduce Research Results
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      MPLBACKEND: Agg
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Reproduce research
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m src.convert_raw
+          mkdir -p logs
+          python -m src.process_data | tee logs/process_data.log
+          python -m src.baselines | tee logs/baselines.log
+          python -m src.robustness | tee logs/robustness.log
+          python -m src.visualize
+          mkdir -p paper/figures
+          cp reports/figures/*.pdf paper/figures/
+          python -m src.slide_figures
+
+      - name: Verify paper numbers
+        run: python -m src.check_numbers
+
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Upload research artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-results
+          path: |
+            data/processed/
+            reports/figures/
+            reports/slides/
+            logs/
