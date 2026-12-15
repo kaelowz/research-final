@@ -96,3 +96,22 @@ exploratory analysis without multiplicity correction. See Section V of the paper
 
 Code: MIT (see `LICENSE`). Data: Nawaz (2026), CC BY 4.0. If you use this repository, please cite the paper above and the dataset
 (<https://doi.org/10.17632/srd3wmjd4r.1>).
+
+## Automated Reproducibility
+
+### Windows Quick Start
+
+Run `run_all.bat` to install dependencies,
+execute the analysis, generate research figures,
+verify paper results and run regression tests.
+
+### Continuous Integration
+
+The GitHub Actions workflow automatically checks
+research reproducibility after repository updates.
+
+### Reproducibility Documentation
+
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md)
+for system requirements, execution instructions
+and expected numerical results.
