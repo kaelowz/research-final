@@ -27,8 +27,7 @@ The script creates a virtual environment, installs
 dependencies, reproduces the statistical analysis,
 generates figures and verifies the paper results.
 
-The Windows launcher requires Python 3.12
-and the Python launcher (py).
+The Windows launcher requires Python 3.12 or newer.
 
 ## 3. Linux and macOS Execution
 

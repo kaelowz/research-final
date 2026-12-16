@@ -10,7 +10,7 @@ echo ========================================
 
 echo [1/10] Creating Python environment...
 if not exist ".venv\Scripts\python.exe" (
-    py -3.12 -m venv .venv
+    py -3 -m venv .venv
     if errorlevel 1 goto error
 )
 
